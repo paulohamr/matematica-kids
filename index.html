@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Matemática Divertida 🌈</title>
+<title>Matemática Divertida</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
-body{background:#FFF9F0;font-family:sans-serif;}
+body{background:#FFF9F0;font-family:Arial,sans-serif;}
 #wrap{display:flex;flex-direction:column;min-height:100vh;}
 #topbar{background:#FF8C42;padding:10px 14px;display:flex;align-items:center;gap:8px;}
 #topbar .title{font-size:17px;font-weight:700;color:#fff;flex:1;}
@@ -24,7 +24,7 @@ body{background:#FFF9F0;font-family:sans-serif;}
 .brow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;}
 .piece{cursor:grab;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;flex-shrink:0;transition:transform .12s;user-select:none;}
 .piece:hover{transform:scale(1.12);}
-#stage{flex:1;background-image:radial-gradient(circle,#FFDBA8 1.5px,transparent 1.5px);background-size:28px 28px;position:relative;overflow:hidden;height:calc(100vh - 100px);}
+#stage{flex:1;background:url("data:image/svg+xml,%3Csvg width='28' height='28' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='2' cy='2' r='1.5' fill='%23FFDBA8'/%3E%3C/svg%3E");position:relative;overflow:hidden;}
 #hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:#FFB347;font-size:15px;font-weight:700;pointer-events:none;line-height:1.9;}
 #hint .big{font-size:42px;}
 .placed{position:absolute;cursor:grab;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;user-select:none;}
@@ -33,11 +33,10 @@ body{background:#FFF9F0;font-family:sans-serif;}
 .asel-btn.chosen{background:#FFD166;border-color:#FF8C42;}
 #modal-wrap{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;align-items:center;justify-content:center;}
 #modal-wrap.open{display:flex;}
-#modal{background:#fff;border-radius:20px;padding:20px;max-width:90vw;width:560px;text-align:center;}
+#modal{background:#fff;border-radius:20px;padding:20px;max-width:480px;width:92%;text-align:center;}
 #modal h2{font-size:18px;font-weight:700;color:#FF8C42;margin-bottom:10px;}
-#modal-stage{border:3px dashed #FFD166;border-radius:14px;min-height:200px;position:relative;background:#FFF9F0;overflow:hidden;}
+#modal-stage{border:3px dashed #FFD166;border-radius:14px;min-height:140px;position:relative;background:#FFF9F0;overflow:hidden;}
 #modal-close{margin-top:12px;background:#FF8C42;color:#fff;border:none;border-radius:20px;padding:8px 22px;font-size:14px;font-weight:700;cursor:pointer;}
-.delete-hint{font-size:11px;color:#aaa;text-align:center;margin-top:8px;}
 </style>
 </head>
 <body>
@@ -74,14 +73,12 @@ body{background:#FFF9F0;font-family:sans-serif;}
         <div class="sec">Operações</div>
         <div class="brow" id="ops-bank-2"></div>
       </div>
-      <p class="delete-hint">Clique numa peça e aperte Delete para apagar</p>
     </div>
     <div id="stage">
       <div id="hint"><div class="big">👆</div>Arraste as peças aqui!</div>
     </div>
   </div>
 </div>
-
 <div id="modal-wrap">
   <div id="modal">
     <h2>⭐ Olha o que eu criei!</h2>
@@ -89,214 +86,35 @@ body{background:#FFF9F0;font-family:sans-serif;}
     <button id="modal-close" onclick="closeModal()">Fechar</button>
   </div>
 </div>
-
 <script>
-const NUMS=[
-  {n:'0',bg:'#E8EAF6',color:'#3949AB'},{n:'1',bg:'#FBE9E7',color:'#E64A19'},
-  {n:'2',bg:'#E8F5E9',color:'#2E7D32'},{n:'3',bg:'#FFF8E1',color:'#F57F17'},
-  {n:'4',bg:'#E3F2FD',color:'#1565C0'},{n:'5',bg:'#FCE4EC',color:'#AD1457'},
-  {n:'6',bg:'#F3E5F5',color:'#6A1B9A'},{n:'7',bg:'#E0F7FA',color:'#00695C'},
-  {n:'8',bg:'#FFEBEE',color:'#C62828'},{n:'9',bg:'#F9FBE7',color:'#558B2F'},
-];
-const ANIMALS=[
-  {emoji:'🐟',name:'Peixe',    bg:'#E3F2FD',color:'#1565C0'},
-  {emoji:'🦆',name:'Patinho',  bg:'#FFF8E1',color:'#F57F17'},
-  {emoji:'🐝',name:'Abelha',   bg:'#FFF9C4',color:'#F9A825'},
-  {emoji:'🦋',name:'Borboleta',bg:'#FCE4EC',color:'#AD1457'},
-  {emoji:'🐸',name:'Sapo',     bg:'#E8F5E9',color:'#2E7D32'},
-  {emoji:'⭐',name:'Estrela',  bg:'#FFF3E0',color:'#E65100'},
-  {emoji:'🍎',name:'Maçã',     bg:'#FFEBEE',color:'#C62828'},
-  {emoji:'🌙',name:'Lua',      bg:'#E8EAF6',color:'#3949AB'},
-];
-const OPS=[
-  {s:'+',bg:'#43A047',color:'#fff'},{s:'−',bg:'#E53935',color:'#fff'},
-  {s:'×',bg:'#7B1FA2',color:'#fff'},{s:'÷',bg:'#1565C0',color:'#fff'},
-  {s:'=',bg:'#FF8C42',color:'#fff'},
-];
-const BLOCKS=[
-  {w:4,h:2,bg:'#FF7043',dot:'#FFCCBC'},{w:2,h:2,bg:'#43A047',dot:'#C8E6C9'},
-  {w:3,h:2,bg:'#1E88E5',dot:'#BBDEFB'},{w:4,h:1,bg:'#AB47BC',dot:'#E1BEE7'},
-  {w:2,h:1,bg:'#FFB300',dot:'#FFF8E1'},{w:1,h:1,bg:'#E53935',dot:'#FFEBEE'},
-  {w:3,h:1,bg:'#00897B',dot:'#E0F2F1'},
-];
-
+const NUMS=[{n:'0',bg:'#E8EAF6',color:'#3949AB'},{n:'1',bg:'#FBE9E7',color:'#E64A19'},{n:'2',bg:'#E8F5E9',color:'#2E7D32'},{n:'3',bg:'#FFF8E1',color:'#F57F17'},{n:'4',bg:'#E3F2FD',color:'#1565C0'},{n:'5',bg:'#FCE4EC',color:'#AD1457'},{n:'6',bg:'#F3E5F5',color:'#6A1B9A'},{n:'7',bg:'#E0F7FA',color:'#00695C'},{n:'8',bg:'#FFEBEE',color:'#C62828'},{n:'9',bg:'#F9FBE7',color:'#558B2F'}];
+const ANIMALS=[{emoji:'🐟',name:'Peixe',bg:'#E3F2FD',color:'#1565C0'},{emoji:'🦆',name:'Patinho',bg:'#FFF8E1',color:'#F57F17'},{emoji:'🐝',name:'Abelha',bg:'#FFF9C4',color:'#F9A825'},{emoji:'🦋',name:'Borboleta',bg:'#FCE4EC',color:'#AD1457'},{emoji:'🐸',name:'Sapo',bg:'#E8F5E9',color:'#2E7D32'},{emoji:'⭐',name:'Estrela',bg:'#FFF3E0',color:'#E65100'},{emoji:'🍎',name:'Maçã',bg:'#FFEBEE',color:'#C62828'},{emoji:'🌙',name:'Lua',bg:'#E8EAF6',color:'#3949AB'}];
+const OPS=[{s:'+',bg:'#43A047',color:'#fff'},{s:'−',bg:'#E53935',color:'#fff'},{s:'×',bg:'#7B1FA2',color:'#fff'},{s:'÷',bg:'#1565C0',color:'#fff'},{s:'=',bg:'#FF8C42',color:'#fff'}];
+const BLOCKS=[{w:4,h:2,bg:'#FF7043',dot:'#FFCCBC'},{w:2,h:2,bg:'#43A047',dot:'#C8E6C9'},{w:3,h:2,bg:'#1E88E5',dot:'#BBDEFB'},{w:4,h:1,bg:'#AB47BC',dot:'#E1BEE7'},{w:2,h:1,bg:'#FFB300',dot:'#FFF8E1'},{w:1,h:1,bg:'#E53935',dot:'#FFEBEE'},{w:3,h:1,bg:'#00897B',dot:'#E0F2F1'}];
 let uid=0,sel=null,activeAnimal=ANIMALS[0];
-
-function makeNumEl(item){
-  const el=document.createElement('div');
-  el.className='piece';
-  el.style.cssText=`width:48px;height:52px;background:${item.bg};border:3px solid ${item.color};border-radius:14px;font-size:28px;font-weight:700;color:${item.color};`;
-  el.textContent=item.n;
-  return el;
-}
-function makeOpEl(op){
-  const el=document.createElement('div');
-  el.className='piece';
-  el.style.cssText=`width:42px;height:42px;background:${op.bg};border-radius:50%;font-size:24px;font-weight:700;color:${op.color};`;
-  el.textContent=op.s;
-  return el;
-}
-function makeAnimalEl(a){
-  const el=document.createElement('div');
-  el.className='piece';
-  el.style.cssText=`width:50px;height:50px;background:${a.bg};border:3px solid ${a.color};border-radius:50%;font-size:28px;`;
-  el.textContent=a.emoji;
-  el.title=a.name;
-  return el;
-}
-function makeBlockEl(b){
-  const CELL=13,GAP=3,PAD=4;
-  const W=b.w*CELL+(b.w-1)*GAP+PAD*2;
-  const H=b.h*CELL+(b.h-1)*GAP+PAD*2;
-  const el=document.createElement('div');
-  el.className='piece';
-  el.style.cssText=`width:${W}px;height:${H}px;background:${b.bg};border-radius:10px;padding:${PAD}px;display:grid;grid-template-columns:repeat(${b.w},${CELL}px);gap:${GAP}px;`;
-  for(let i=0;i<b.w*b.h;i++){
-    const d=document.createElement('div');
-    d.style.cssText=`width:${CELL}px;height:${CELL}px;background:${b.dot};border-radius:50%;`;
-    el.appendChild(d);
-  }
-  return el;
-}
-
+function makeNumEl(item){const el=document.createElement('div');el.className='piece';el.style.cssText=`width:48px;height:52px;background:${item.bg};border:3px solid ${item.color};border-radius:14px;font-size:28px;font-weight:700;color:${item.color};`;el.textContent=item.n;return el;}
+function makeOpEl(op){const el=document.createElement('div');el.className='piece';el.style.cssText=`width:42px;height:42px;background:${op.bg};border-radius:50%;font-size:24px;font-weight:700;color:${op.color};`;el.textContent=op.s;return el;}
+function makeAnimalEl(a){const el=document.createElement('div');el.className='piece';el.style.cssText=`width:50px;height:50px;background:${a.bg};border:3px solid ${a.color};border-radius:50%;font-size:28px;`;el.textContent=a.emoji;el.title=a.name;return el;}
+function makeBlockEl(b){const CELL=13,GAP=3,PAD=4;const W=b.w*CELL+(b.w-1)*GAP+PAD*2;const H=b.h*CELL+(b.h-1)*GAP+PAD*2;const el=document.createElement('div');el.className='piece';el.style.cssText=`width:${W}px;height:${H}px;background:${b.bg};border-radius:10px;padding:${PAD}px;display:grid;grid-template-columns:repeat(${b.w},${CELL}px);gap:${GAP}px;`;for(let i=0;i<b.w*b.h;i++){const d=document.createElement('div');d.style.cssText=`width:${CELL}px;height:${CELL}px;background:${b.dot};border-radius:50%;`;el.appendChild(d);}return el;}
 function hideHint(){document.getElementById('hint').style.display='none';}
 function checkEmpty(){if(!document.querySelector('#stage .placed'))document.getElementById('hint').style.display='';}
 function clearAll(){document.querySelectorAll('#stage .placed').forEach(e=>e.remove());sel=null;checkEmpty();}
-function showWork(){
-  const ms=document.getElementById('modal-stage');
-  ms.innerHTML='';
-  const cl=document.getElementById('stage').cloneNode(true);
-  cl.style.cssText='position:relative;width:100%;min-height:200px;background:#FFF9F0;overflow:hidden;';
-  const h=cl.querySelector('#hint');if(h)h.remove();
-  ms.appendChild(cl);
-  document.getElementById('modal-wrap').classList.add('open');
-}
+function showWork(){const ms=document.getElementById('modal-stage');ms.innerHTML='';const cl=document.getElementById('stage').cloneNode(true);cl.style.cssText='position:relative;width:100%;min-height:140px;background:#FFF9F0;overflow:hidden;';const h=cl.querySelector('#hint');if(h)h.remove();ms.appendChild(cl);document.getElementById('modal-wrap').classList.add('open');}
 function closeModal(){document.getElementById('modal-wrap').classList.remove('open');}
-
-function selectPiece(el){
-  if(sel)sel.classList.remove('sel');
-  sel=el;el.classList.add('sel');
-  document.onkeydown=ev=>{
-    if(!sel)return;
-    if(ev.key==='Delete'||ev.key==='Backspace'){sel.remove();sel=null;checkEmpty();}
-  };
-}
-
-function attachMoveDrag(el){
-  let drag=false,ox=0,oy=0;
-  el.addEventListener('mousedown',e=>{
-    e.stopPropagation();e.preventDefault();
-    drag=true;
-    const r=el.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;
-    selectPiece(el);el.style.zIndex=100;
-  });
-  document.addEventListener('mousemove',e=>{
-    if(!drag)return;
-    const sr=document.getElementById('stage').getBoundingClientRect();
-    let nx=e.clientX-sr.left-ox,ny=e.clientY-sr.top-oy;
-    nx=Math.max(0,Math.min(nx,sr.width-el.offsetWidth));
-    ny=Math.max(0,Math.min(ny,sr.height-el.offsetHeight));
-    el.style.left=nx+'px';el.style.top=ny+'px';
-  });
-  document.addEventListener('mouseup',()=>{if(drag){drag=false;el.style.zIndex='';}});
-}
-
-function attachBankDrag(sourceEl,makeFn){
-  let drag=false,ghost=null,ox=0,oy=0;
-  sourceEl.addEventListener('mousedown',e=>{
-    e.preventDefault();e.stopPropagation();
-    drag=true;
-    const r=sourceEl.getBoundingClientRect();
-    ox=e.clientX-r.left;oy=e.clientY-r.top;
-    ghost=makeFn();
-    ghost.style.position='fixed';
-    ghost.style.left=(e.clientX-ox)+'px';
-    ghost.style.top=(e.clientY-oy)+'px';
-    ghost.style.zIndex=9999;
-    ghost.style.pointerEvents='none';
-    ghost.style.opacity='0.85';
-    document.body.appendChild(ghost);
-  });
-  document.addEventListener('mousemove',e=>{
-    if(!drag||!ghost)return;
-    ghost.style.left=(e.clientX-ox)+'px';
-    ghost.style.top=(e.clientY-oy)+'px';
-  });
-  document.addEventListener('mouseup',e=>{
-    if(!drag)return;
-    if(ghost){
-      const sr=document.getElementById('stage').getBoundingClientRect();
-      if(e.clientX>sr.left&&e.clientX<sr.right&&e.clientY>sr.top&&e.clientY<sr.bottom){
-        const drop=makeFn();
-        drop.className='placed';
-        drop.style.position='absolute';
-        drop.style.left=Math.max(0,e.clientX-sr.left-ox)+'px';
-        drop.style.top=Math.max(0,e.clientY-sr.top-oy)+'px';
-        drop.id='p'+(++uid);
-        document.getElementById('stage').appendChild(drop);
-        hideHint();attachMoveDrag(drop);selectPiece(drop);
-      }
-      ghost.remove();ghost=null;
-    }
-    drag=false;
-  });
-}
-
-function switchTab(i){
-  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',i===j));
-  document.querySelectorAll('.bank-panel').forEach((p,j)=>p.classList.toggle('active',i===j));
-}
-
-function buildOps(id){
-  const c=document.getElementById(id);
-  OPS.forEach(op=>{
-    const el=makeOpEl(op);
-    c.appendChild(el);
-    attachBankDrag(el,()=>makeOpEl(op));
-  });
-}
-
-NUMS.forEach(item=>{
-  const el=makeNumEl(item);
-  document.getElementById('num-bank').appendChild(el);
-  attachBankDrag(el,()=>makeNumEl(item));
-});
+function selectPiece(el){if(sel)sel.classList.remove('sel');sel=el;el.classList.add('sel');document.onkeydown=ev=>{if(!sel)return;if(ev.key==='Delete'||ev.key==='Backspace'){sel.remove();sel=null;checkEmpty();}};}
+function attachMoveDrag(el){let drag=false,ox=0,oy=0;el.addEventListener('mousedown',e=>{e.stopPropagation();e.preventDefault();drag=true;const r=el.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;selectPiece(el);el.style.zIndex=100;});document.addEventListener('mousemove',e=>{if(!drag)return;const sr=document.getElementById('stage').getBoundingClientRect();let nx=e.clientX-sr.left-ox,ny=e.clientY-sr.top-oy;nx=Math.max(0,Math.min(nx,sr.width-el.offsetWidth));ny=Math.max(0,Math.min(ny,sr.height-el.offsetHeight));el.style.left=nx+'px';el.style.top=ny+'px';});document.addEventListener('mouseup',()=>{if(drag){drag=false;el.style.zIndex='';}});}
+function attachBankDrag(sourceEl,makeFn){let drag=false,ghost=null,ox=0,oy=0;sourceEl.addEventListener('mousedown',e=>{e.preventDefault();e.stopPropagation();drag=true;const r=sourceEl.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;ghost=makeFn();ghost.style.position='fixed';ghost.style.left=(e.clientX-ox)+'px';ghost.style.top=(e.clientY-oy)+'px';ghost.style.zIndex=9999;ghost.style.pointerEvents='none';ghost.style.opacity='0.85';document.body.appendChild(ghost);});document.addEventListener('mousemove',e=>{if(!drag||!ghost)return;ghost.style.left=(e.clientX-ox)+'px';ghost.style.top=(e.clientY-oy)+'px';});document.addEventListener('mouseup',e=>{if(!drag)return;if(ghost){const sr=document.getElementById('stage').getBoundingClientRect();if(e.clientX>sr.left&&e.clientX<sr.right&&e.clientY>sr.top&&e.clientY<sr.bottom){const drop=makeFn();drop.className='placed';drop.style.position='absolute';drop.style.left=Math.max(0,e.clientX-sr.left-ox)+'px';drop.style.top=Math.max(0,e.clientY-sr.top-oy)+'px';drop.id='p'+(++uid);document.getElementById('stage').appendChild(drop);hideHint();attachMoveDrag(drop);selectPiece(drop);}ghost.remove();ghost=null;}drag=false;});}
+function switchTab(i){document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',i===j));document.querySelectorAll('.bank-panel').forEach((p,j)=>p.classList.toggle('active',i===j));}
+function buildOps(id){const c=document.getElementById(id);OPS.forEach(op=>{const el=makeOpEl(op);c.appendChild(el);attachBankDrag(el,()=>makeOpEl(op));});}
+NUMS.forEach(item=>{const el=makeNumEl(item);document.getElementById('num-bank').appendChild(el);attachBankDrag(el,()=>makeNumEl(item));});
 buildOps('ops-bank-0');
-
-function refreshAnimalDragArea(){
-  const area=document.getElementById('animal-drag-area');
-  area.innerHTML='';
-  const el=makeAnimalEl(activeAnimal);
-  area.appendChild(el);
-  attachBankDrag(el,()=>makeAnimalEl(activeAnimal));
-}
-
-ANIMALS.forEach(a=>{
-  const btn=document.createElement('button');
-  btn.className='asel-btn'+(a===activeAnimal?' chosen':'');
-  btn.id='asel-'+a.name;
-  btn.innerHTML=`<span style="font-size:18px">${a.emoji}</span>${a.name}`;
-  btn.onclick=()=>{
-    activeAnimal=a;
-    document.querySelectorAll('.asel-btn').forEach(b=>b.classList.remove('chosen'));
-    btn.classList.add('chosen');
-    refreshAnimalDragArea();
-  };
-  document.getElementById('animal-selector').appendChild(btn);
-});
+function refreshAnimalDragArea(){const area=document.getElementById('animal-drag-area');area.innerHTML='';const el=makeAnimalEl(activeAnimal);area.appendChild(el);attachBankDrag(el,()=>makeAnimalEl(activeAnimal));}
+ANIMALS.forEach(a=>{const btn=document.createElement('button');btn.className='asel-btn'+(a===activeAnimal?' chosen':'');btn.id='asel-'+a.name;btn.innerHTML=`<span style="font-size:18px">${a.emoji}</span>${a.name}`;btn.onclick=()=>{activeAnimal=a;document.querySelectorAll('.asel-btn').forEach(b=>b.classList.remove('chosen'));btn.classList.add('chosen');refreshAnimalDragArea();};document.getElementById('animal-selector').appendChild(btn);});
 refreshAnimalDragArea();
 buildOps('ops-bank-1');
-
-BLOCKS.forEach(b=>{
-  const el=makeBlockEl(b);
-  document.getElementById('block-bank').appendChild(el);
-  attachBankDrag(el,()=>makeBlockEl(b));
-});
+BLOCKS.forEach(b=>{const el=makeBlockEl(b);document.getElementById('block-bank').appendChild(el);attachBankDrag(el,()=>makeBlockEl(b));});
 buildOps('ops-bank-2');
-
-document.getElementById('stage').addEventListener('click',e=>{
-  if(e.target.id==='stage'){if(sel)sel.classList.remove('sel');sel=null;}
-});
+document.getElementById('stage').addEventListener('click',e=>{if(e.target.id==='stage'){if(sel)sel.classList.remove('sel');sel=null;}});
 </script>
 </body>
 </html>
